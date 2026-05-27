@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>VMI Malware Detector</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+<header>
+  <h1>VMI Malware Detector</h1>
+  <div class="sub">Polymorphic Python virus analyzer · VM introspection</div>
+</header>
+<main>
+  <div class="card">
+    <h2>Submit a sample</h2>
+    <form class="upload" action="/submit" method="post" enctype="multipart/form-data">
+      <input type="file" name="file" accept=".py" required />
+      <label>timeout (s) <input type="number" name="timeout" value="8" min="1" max="60" step="1" /></label>
+      <label><input type="checkbox" name="run_dynamic" value="true" checked /> run dynamic (VM)</label>
+      <button type="submit">Analyze</button>
+    </form>
+    <div style="margin-top:8px;font-size:12px;color:{% if vm_ready %}#7ce38b{% else %}#7d8590{% endif %}">
+      VM mode: {% if vm_ready %}ready{% else %}{{ vm_msg }} — see vmi_config.toml.example{% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Recent reports</h2>
+    {% if reports %}
+    <table>
+      <thead><tr><th>When</th><th>Filename</th><th>Verdict</th><th>Score</th><th>Summary</th></tr></thead>
+      <tbody>
+      {% for r in reports %}
+        <tr>
+          <td>{{ r.submitted_at.strftime("%Y-%m-%d %H:%M:%S") }}</td>
+          <td><a href="/report/{{ r.report_id }}">{{ r.filename }}</a></td>
+          <td><span class="verdict {{ r.verdict.value }}">{{ r.verdict.value }}</span></td>
+          <td>{{ r.score }}</td>
+          <td>{{ r.summary[:120] }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <div style="color:#7d8590">No reports yet. Submit a sample above.</div>
+    {% endif %}
+  </div>
+</main>
+</body>
+</html>

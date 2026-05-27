@@ -1,0 +1,17 @@
+[vm]
+enabled = true
+
+vmrun_path = "/Applications/VMware Fusion.app/Contents/Public/vmrun"
+vmx_path   = "/Users/<YourUserName>/Virtual Machines.localized/VMWIsoImages/Windows 11 64-bit Arm.vmwarevm/Windows 11 64-bit Arm.vmx"
+
+encryption_password = "<vmx encryption password, or empty>"
+
+guest_username = "<guestOS username>"
+guest_password = "<guestOS password>"
+
+clean_snapshot = "Snapshot 1"
+
+guest_python  = "C:\\Users\\<GuestOS_username>\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe"
+guest_workdir = "C:\\sandbox"
+
+sample_timeout_seconds = 12

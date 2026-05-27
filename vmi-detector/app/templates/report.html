@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Report · {{ r.filename }}</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+<header>
+  <h1><a href="/" style="color:inherit">← VMI Malware Detector</a></h1>
+  <div class="sub">{{ r.filename }} · {{ r.submitted_at.strftime("%Y-%m-%d %H:%M:%S UTC") }}</div>
+</header>
+<main>
+
+  <div class="card">
+    <h2>
+      <span class="verdict {{ r.verdict.value }}">{{ r.verdict.value }}</span>
+      &nbsp;score {{ r.score }}
+    </h2>
+    <p style="margin:8px 0 0;color:#c9d1d9">{{ r.summary }}</p>
+  </div>
+
+  <div class="card">
+    <h2>Rule hits ({{ r.rule_hits|length }})</h2>
+    {% if r.rule_hits %}
+      {% for h in r.rule_hits %}
+      <div class="hit {{ h.severity }}">
+        <div class="head">
+          <span>{{ h.rule_id }} · {{ h.name }}</span>
+          <span class="tag">{{ h.severity }}</span>
+          <span class="tag">{{ h.source }}</span>
+          <span class="tag">+{{ h.score }}</span>
+        </div>
+        <div class="ev">{{ h.evidence }}</div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div style="color:#7d8590">No rules fired.</div>
+    {% endif %}
+  </div>
+
+  {% if r.static %}
+  <div class="card">
+    <h2>Static analysis</h2>
+    <dl class="kv">
+      <dt>SHA-256</dt><dd>{{ r.static.sha256 }}</dd>
+      <dt>Size</dt><dd>{{ r.static.size_bytes }} bytes · {{ r.static.line_count }} lines</dd>
+      <dt>Imports</dt><dd>{{ r.static.imports|join(", ") or "—" }}</dd>
+      <dt>Suspicious calls</dt><dd>{{ r.static.suspicious_calls|join(", ") or "—" }}</dd>
+      <dt>exec/eval</dt><dd>{{ "yes" if r.static.has_exec_or_eval else "no" }}</dd>
+      <dt>Self-read</dt><dd>{{ "yes" if r.static.has_self_read else "no" }}</dd>
+      <dt>.py enumeration</dt><dd>{{ "yes" if r.static.has_py_enumeration else "no" }}</dd>
+      <dt>Crypto decrypt</dt><dd>{{ "yes" if r.static.has_crypto_decrypt else "no" }}</dd>
+      <dt>Key regen</dt><dd>{{ "yes" if r.static.has_key_regen else "no" }}</dd>
+      <dt>Embedded blobs</dt><dd>{{ r.static.embedded_blobs|join("\n") or "—" }}</dd>
+    </dl>
+  </div>
+  {% endif %}
+
+  {% if r.dynamic %}
+  <div class="card">
+    <h2>Dynamic analysis</h2>
+    <dl class="kv">
+      <dt>Ran</dt><dd>{{ r.dynamic.ran }}</dd>
+      <dt>Timed out</dt><dd>{{ r.dynamic.timed_out }}</dd>
+      <dt>Exit code</dt><dd>{{ r.dynamic.exit_code }}</dd>
+      <dt>compile() calls</dt><dd>{{ r.dynamic.code_compiled }}</dd>
+      <dt>exec() calls</dt><dd>{{ r.dynamic.code_exec_calls }}</dd>
+      <dt>.py files modified</dt><dd>
+        {% if r.dynamic.py_files_touched %}
+          <ul style="margin:0;padding-left:18px">
+          {% for p in r.dynamic.py_files_touched %}<li>{{ p }}</li>{% endfor %}
+          </ul>
+        {% else %}—{% endif %}
+      </dd>
+      <dt>Files written</dt><dd>{{ r.dynamic.files_written|join("\n") or "—" }}</dd>
+      <dt>Network attempts</dt><dd>{{ r.dynamic.network_attempts|join("\n") or "—" }}</dd>
+      <dt>Subprocesses</dt><dd>{{ r.dynamic.subprocesses|join("\n") or "—" }}</dd>
+    </dl>
+
+    <h2 style="margin-top:18px">Behavior timeline ({{ r.dynamic.events|length }} events)</h2>
+    <div class="timeline">
+      {% for e in r.dynamic.events %}
+      <div><span class="ts">{{ "%.4f"|format(e.ts) }}</span><span class="ek">{{ e.kind }}</span>{{ e.detail }}</div>
+      {% endfor %}
+    </div>
+
+    {% if r.dynamic.stdout_tail %}
+    <h2 style="margin-top:18px">stdout</h2>
+    <pre>{{ r.dynamic.stdout_tail }}</pre>
+    {% endif %}
+    {% if r.dynamic.stderr_tail %}
+    <h2>stderr</h2>
+    <pre>{{ r.dynamic.stderr_tail }}</pre>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% if r.error %}
+  <div class="card">
+    <h2>Error</h2>
+    <pre>{{ r.error }}</pre>
+  </div>
+  {% endif %}
+
+  <div class="card">
+    <a href="/api/report/{{ r.report_id }}">View raw JSON →</a>
+  </div>
+
+</main>
+</body>
+</html>

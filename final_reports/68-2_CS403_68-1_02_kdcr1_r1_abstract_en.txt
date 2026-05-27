@@ -1,0 +1,20 @@
+การตรวจสอบเชิงลึกของเครื่องเสมือนเพื่อการตรวจจับมัลแวร์ เพื่อสร้างเครื่องมือวิเคราะห์พฤติกรรมมัลแวร์
+VIRTUAL MACHINE INTROSPECTION FOR MALWARE DETECTION AND BEHAVIOR ANALYSIS
+
+This project presents an analysis system for Python-based polymorphic
+malware capable of mutating its source code to evade detection. The system
+employs a Windows 11 Virtual Machine (VM) as a secure sandbox, automated via a
+Python script to ensure a clean state prior to execution. Samples are executed using
+the vmrun command, while external changes are monitored via snapshot disk diffs.
+Within the guest environment, CPython’s PEP 578 audit hook is utilized to capture
+interpreter-level events (e.g., open, exec, compile) and modifications to decoy files.
+The collected data is transmitted to the host for both static (source
+code) and dynamic (behavioral) analysis. Based on these analyses, the system
+calculates a score to classify the sample as clean, suspicious, or malicious, displaying
+the results on a web interface. Evaluated against 100 samples (50 malware and 50
+benign polymorphic files), the system successfully identified all malware, achieving a
+recall of 1.000, a precision of 0.6410, and an F2 score of 0.8993. The experimental
+results demonstrate the system's effectiveness for malware analysis across Windows,
+Linux, and macOS platforms.
+
+Keywords: Malware, Polymorphic, Python
